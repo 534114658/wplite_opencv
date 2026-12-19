@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  图像显示验证：左栏导航 + 中间图像区 + 右侧说明（横向三段布局）。
+  图像区：滚轮缩放（以鼠标为锚）、拖拽平移。
+-->
+<Window title="图像显示 · WpfLite" width="1080" height="700">
+  <VStack padding="0" spacing="0">
+
+    <HStack padding="14" spacing="12" height="622">
+      <ListBox
+               width="176" selectedIndex="{Binding Path=page, Mode=TwoWay}" itemHeight="34"><Item text="测速"/><Item text="Canny 抓边"/><Item text="灰度化"/><Item text="抓顶点"/><Item text="抓圆"/><Item text="Pin 测量"/><Item text="形状匹配"/><Item text="关于"/></ListBox>
+
+      <ImageView height="594"/>
+
+      <VStack width="286" spacing="10" padding="0">
+        <TextBlock text="图像信息" fontSize="14" bold="true"/>
+        <TextBlock text="{Binding Path=info}" fontSize="12" foreground="#86868B"/>
+        <GroupBox caption="交互" padding="14" spacing="8">
+          <TextBlock text="滚轮缩放：以鼠标位置为锚点" fontSize="12"/>
+          <TextBlock text="按住拖动：平移图像" fontSize="12"/>
+          <TextBlock text="缩放范围 0.05x ~ 40x" fontSize="12"/>
+        </GroupBox>
+        <GroupBox caption="颜色校验" padding="14" spacing="8">
+          <TextBlock text="左红 → 右蓝的水平渐变" fontSize="12"/>
+          <TextBlock text="B/R 通道若颠倒，此处会变成蓝→红" fontSize="12"/>
+        </GroupBox>
+      </VStack>
+    </HStack>
+
+    <VStack padding="14" spacing="0">
+      <TextBlock text="{Binding Path=status}" fontSize="12" foreground="#86868B"/>
+    </VStack>
+
+  </VStack>
+</Window>

@@ -1,0 +1,134 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Vision Demo 壳：左栏导航 / 中图像 / 右参数栏 / 底部耗时。
+  分栏比例（216 / 自适应 / 248）。
+-->
+<Window title="Vision Demo · WpfLite" width="1180" height="720">
+  <VStack padding="0" spacing="0">
+
+    <HStack spacing="0" height="680">
+
+      <!-- ===== 侧栏 ===== -->
+      <VStack width="216" padding="16" spacing="10" backgroundVisible="true" cornerRadius="0">
+        <Button id="btnOpen" text="打开图片"/>
+        <ListBox id="nav" selectedIndex="{Binding Path=page, Mode=TwoWay}" itemHeight="38">
+          <Item text="测速"        icon="M8 5l11 7-11 7V5z"/>
+          <Item text="灰度化"      icon="M12 0.8a11.2 11.2 0 100 22.4 11.2 11.2 0 000-22.4z M12 0.8v22.4 M12 3h7 M12 7h9.8 M12 11h10.9 M12 15h9.8 M12 19h7"/>
+          <Item text="Canny 边缘" icon="M3 16l3.5-7 3 5 4-10 3 8 3.5-4"/>
+          <Item text="抓边"        icon="M6 5h13v14H6z M4 12h8 M10 9l3 3-3 3"/>
+          <Item text="抓圆"        icon="M12 0.8a11.2 11.2 0 100 22.4 11.2 11.2 0 000-22.4z M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z"/>
+          <Item text="抓顶点"      icon="M6 5h13v14H6z M4 12h8 M10 9l3 3-3 3"/>
+        </ListBox>
+      </VStack>
+
+      <!-- ===== 图像区 ===== -->
+      <VStack padding="16" spacing="8">
+        <!-- 工具条：8 个 RoiTool 按钮（图标来自 WPF StreamGeometry 的 path 字符串）
+             画笔工具下右侧展开「半径」滑杆（就贴在工具条里，不在参数栏） -->
+        <HStack id="toolbar" spacing="4" padding="4" height="38" backgroundVisible="true" cornerRadius="8">
+          <Button id="tool0" ghost="true" width="30" height="30" selected="true"
+                  icon="M12 4v16 M4 12h16 M12 4l-2.6 2.6 M12 4l2.6 2.6 M12 20l-2.6-2.6 M12 20l2.6-2.6 M4 12l2.6-2.6 M4 12l2.6 2.6 M20 12l-2.6-2.6 M20 12l-2.6 2.6"/>
+          <Button id="tool1" ghost="true" width="30" height="30"
+                  icon="M12 9.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6z M12 4v2.2 M12 17.8V20 M4 12h2.2 M17.8 12H20"/>
+          <Button id="tool2" ghost="true" width="30" height="30" icon="M3.5 18L9 11l4.5 4L20.5 5.5"/>
+          <Button id="tool3" ghost="true" width="30" height="30" icon="M1.4 0L0 15.2L7.3 24L20.2 21.3L24 14.6z"/>
+          <Button id="tool4" ghost="true" width="30" height="30" icon="M7.6 4.9L20.8 9.7L17.4 19.1L4.2 14.3z"/>
+          <Button id="tool5" ghost="true" width="30" height="30" icon="M12 23.5L23 17.5A11.6 11.6 0 001 17.5z"/>
+          <Button id="tool6" ghost="true" width="30" height="30" icon="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19z M13.5 7l3.5 3.5"/>
+          <Button id="tool7" ghost="true" width="30" height="30"
+                  icon="M4 20L14 10 M17 2.8l1.1 2.6 2.6 1.1-2.6 1.1L17 10.2l-1.1-2.6-2.6-1.1 2.6-1.1z M20.2 13.4l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7"/>
+
+          <!-- 画笔半径：只在画笔工具下出现，贴在工具条右侧（单行紧凑布局） -->
+          <Slider id="sldBrushRadius" compact="true" width="150" visible="{Binding Path=showBrush}" caption="半径"
+                  minimum="1" maximum="200" step="1" decimals="0"
+                  value="{Binding Path=brushRadius, Mode=TwoWay}"/>
+        </HStack>
+        <RoiImageBox id="image" height="560"/>
+
+        <TextBlock text="{Binding Path=status}" fontSize="11" foreground="#86868B"/>
+      </VStack>
+
+      <!-- ===== 参数栏（按页分组显示）===== -->
+      <VStack width="248" padding="16" spacing="10" backgroundVisible="true" cornerRadius="0">
+        <TextBlock text="{Binding Path=title}" fontSize="15" bold="true"/>
+        <TextBlock text="{Binding Path=desc}" fontSize="12" foreground="#86868B"/>
+        <TextBlock text="{Binding Path=info}" fontSize="11" foreground="#AEAEB2"/>
+
+        <!-- 卡尺/抓圆/抓顶点共用 -->
+        <VStack visible="{Binding Path=showScan}" spacing="10">
+          <Slider caption="扫描间隔" unit="px" minimum="1" maximum="100" step="1" decimals="0"
+                  value="{Binding Path=scanInterval, Mode=TwoWay}"/>
+          <Slider caption="边缘强度" minimum="1" maximum="120" step="1" decimals="0"
+                  value="{Binding Path=edgeStrength, Mode=TwoWay}"/>
+          <Slider caption="平滑半径" minimum="0" maximum="10" step="1" decimals="0"
+                  value="{Binding Path=smoothRadius, Mode=TwoWay}"/>
+        </VStack>
+
+        <!-- 抓边：参数组 + 结果面板 -->
+        <VStack visible="{Binding Path=showEdge}" spacing="9">
+          <ComboBox id="cmbDir" caption="扫描方向"><Item text="左→右"/><Item text="右→左"/><Item text="上→下"/><Item text="下→上"/></ComboBox>
+          <ComboBox id="cmbSelect" caption="边缘选择"><Item text="第一条边"/><Item text="全部"/></ComboBox>
+          <TextBox id="txtEdgeIndex" caption="抓第几条边" numeric="true" minimum="1" maximum="10000" decimals="0"
+                   text="1"/>
+          <Slider id="sldInterval" caption="扫描间隔" unit="px" minimum="1" maximum="100" step="1" decimals="0" value="5"/>
+          <Slider id="sldStrength" caption="边缘强度" minimum="1" maximum="200" step="1" decimals="0" value="20"/>
+          <ComboBox id="cmbPolarity" caption="边缘极性"><Item text="任意"/><Item text="暗→亮"/><Item text="亮→暗"/></ComboBox>
+          <Button id="btnRun" text="运行抓边"/>
+          <Button id="btnClearRoi" text="清除 ROI"/>
+          <VStack backgroundVisible="true" cornerRadius="10" padding="10" spacing="5">
+            <TextBlock id="resLine1" text="边缘点：—" fontSize="11"/>
+            <TextBlock id="resLine2" text="" fontSize="11"/>
+            <TextBlock id="resLine5" text="" fontSize="11"/>
+            <TextBlock id="resLine3" text="" fontSize="11"/>
+            <TextBlock id="resLine4" text="" fontSize="11"/>
+          </VStack>
+        </VStack>
+
+        <!-- Canny -->
+        <VStack visible="{Binding Path=showCanny}" spacing="10">
+          <Slider caption="低阈值" minimum="0" maximum="255" step="1" decimals="0"
+                  value="{Binding Path=cannyLow, Mode=TwoWay}"/>
+          <Slider caption="高阈值" minimum="0" maximum="255" step="1" decimals="0"
+                  value="{Binding Path=cannyHigh, Mode=TwoWay}"/>
+        </VStack>
+
+        <!-- 抓圆（边缘强度/极性/扫描方向/间距/RANSAC + 运行/清除/结果） -->
+        <VStack visible="{Binding Path=showCircle}" spacing="10">
+          <TextBlock text="抓圆参数" fontSize="13" bold="true"/>
+          <TextBlock text="① 在图中拖画圆弧 ROI" fontSize="11" foreground="#86868B"/>
+
+          <TextBox caption="边缘强度" numeric="true" minimum="1" maximum="1000" decimals="0"
+                   text="{Binding Path=circleStrength, Mode=TwoWay}"/>
+          <ComboBox caption="边缘极性"
+                    selectedIndex="{Binding Path=circlePolarity, Mode=TwoWay}"><Item text="任意"/><Item text="暗 → 亮"/><Item text="亮 → 暗"/></ComboBox>
+          <ComboBox caption="扫描方向"
+                    selectedIndex="{Binding Path=circleDirection, Mode=TwoWay}"><Item text="内 → 外"/><Item text="外 → 内"/></ComboBox>
+          <TextBox caption="间距 (°)" numeric="true" minimum="0.1" maximum="30" decimals="1"
+                   text="{Binding Path=circleStep, Mode=TwoWay}"/>
+          <CheckBox caption="RANSAC 剔除坏点" checked="{Binding Path=circleRansac, Mode=TwoWay}"/>
+
+          <Button id="btnRunCircle" text="运行抓圆"/>
+          <Button id="btnClearRoi2" text="清除 ROI"/>
+
+          <VStack backgroundVisible="true" cornerRadius="8" padding="10" spacing="3">
+            <TextBlock id="circleResult" text="{Binding Path=circleResult}" fontSize="11" wrap="true"/>
+          </VStack>
+        </VStack>
+
+        <!-- 画笔：半径滑杆在工具条右侧，这里只留清除按钮 -->
+        <VStack visible="{Binding Path=showBrush}" spacing="10">
+          <Button id="btnClearMask" text="清除涂抹"/>
+        </VStack>
+
+        <!-- 测速/灰度/Canny 的重复次数 -->
+        <VStack visible="{Binding Path=showPerf}" spacing="10">
+          <TextBox caption="重复次数" numeric="true" minimum="1" maximum="500" decimals="0"
+                   text="{Binding Path=repeats, Mode=TwoWay}"/>
+          <Button id="btnRunPerf" text="执行"/>
+        </VStack>
+      </VStack>
+
+    </HStack>
+
+  </VStack>
+</Window>
