@@ -46,42 +46,6 @@ find_package(OpenCV REQUIRED)
 message(STATUS "OpenCV: ${OpenCV_VERSION}")
 
 # ============================================================
-# 可选依赖：OCCT（STEP 读取 / 程序化建模）
-#   -DWP_WITH_STEP=OFF：完全不编译 step_io / stool_model / step_demo
-#   -DWP_OCCT_ROOT=<根目录>：OCCT 预编译包（github Open-Cascade-SAS/OCCT releases，
-#     "occt-combined-release-no-pch.zip"，解压后的 opencascade-*-vc14-64 目录）
-# ============================================================
-option(WP_WITH_STEP "启用 STEP 支持（OCCT）" ON)
-set(WP_OCCT_ROOT "" CACHE PATH "OCCT 预编译根目录（含 inc/ 与 win64/vc14）")
-if(WP_WITH_STEP)
-  if(NOT WP_OCCT_ROOT)
-    foreach(_cand
-        "E:/code/deps/opencascade-8.0.2-vc14-64"
-        "C:/OCCT/opencascade-8.0.2-vc14-64"
-        "${CMAKE_CURRENT_SOURCE_DIR}/../deps/opencascade-8.0.2-vc14-64")
-      if(EXISTS "${_cand}/inc/Standard.hxx")
-        set(WP_OCCT_ROOT "${_cand}" CACHE PATH "OCCT 预编译根目录" FORCE)
-        break()
-      endif()
-    endforeach()
-  endif()
-  if(NOT EXISTS "${WP_OCCT_ROOT}/inc/Standard.hxx")
-    message(FATAL_ERROR "WP_WITH_STEP=ON 但找不到 OCCT（${WP_OCCT_ROOT}/inc/Standard.hxx 不存在）。"
-            "请 -DWP_OCCT_ROOT=<OCCT 预编译根目录>，或 -DWP_WITH_STEP=OFF。")
-  endif()
-  set(WP_OCCT_INC "${WP_OCCT_ROOT}/inc")
-  set(WP_OCCT_LIB "${WP_OCCT_ROOT}/win64/vc14/lib")
-  set(WP_OCCT_BIN "${WP_OCCT_ROOT}/win64/vc14/bin")
-  # STEP 读取 + 三角化 + 程序化建模（box/cylinder/fillet/fuse/cut）所需的最小库集
-  # （OCCT 8.x：STEP 各库合并进 TKDESTEP）
-  set(WP_OCCT_LIBS
-      TKDESTEP TKXSBase
-      TKFillet TKBO TKBool TKPrim TKMesh TKShHealing TKTopAlgo TKBRep
-      TKGeomAlgo TKGeomBase TKG3d TKG2d TKMath TKernel)
-  message(STATUS "OCCT: ${WP_OCCT_ROOT}")
-endif()
-
-# ============================================================
 # wplite_opencv：图像/视觉扩展库（依赖 OpenCV，独立成库）
 # ============================================================
 add_library(wplite_opencv STATIC
@@ -97,17 +61,6 @@ target_include_directories(wplite_opencv PUBLIC
 target_link_libraries(wplite_opencv PUBLIC wplite ${OpenCV_LIBS})
 target_compile_definitions(wplite_opencv PUBLIC WP_WITH_OPENCV=1)
 set_property(TARGET wplite_opencv PROPERTY FOLDER "framework")
-
-if(WP_WITH_STEP)
-  target_sources(wplite_opencv PRIVATE
-    src/step/step_io.cpp
-    src/step/stool_model.cpp
-  )
-  target_include_directories(wplite_opencv PUBLIC ${WP_OCCT_INC})
-  target_link_directories(wplite_opencv PUBLIC ${WP_OCCT_LIB})
-  target_link_libraries(wplite_opencv PUBLIC ${WP_OCCT_LIBS})
-  target_compile_definitions(wplite_opencv PUBLIC WP_WITH_STEP=1)
-endif()
 
 # ============================================================
 # 示例 1：图像显示（ImageView / BGRA 上屏 / 缩放平移 / 命令行传图片路径）
@@ -137,45 +90,3 @@ wp_embed_layout(pointcloud_demo pointclouddemo kLayoutXml
 foreach (demo_target image_demo vision_demo pointcloud_demo)
   target_include_directories(${demo_target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/apps)
 endforeach()
-
-# ============================================================
-# 示例 4：STEP 显示（OCCT 读入 → 三角化 → 点云预览；P2 起换 MeshView）
-# ============================================================
-if(WP_WITH_STEP)
-  add_executable(step_demo WIN32 apps/step-demo/main.cpp)
-  target_link_libraries(step_demo PRIVATE wplite_opencv)
-  wp_embed_layout(step_demo stepdemo kLayoutXml
-    ${CMAKE_CURRENT_SOURCE_DIR}/apps/step-demo/layout.xml)
-  target_include_directories(step_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/apps)
-
-  # 运行期 DLL：按依赖闭包拷贝（dumpbin 实测）。
-  # 注意：TKDESTEP 会拖 TKXCAF→TKCAF→TKService/TKV3d，而 TKService/TKOpenGl 一族
-  # 依赖 freetype/FreeImage/ffmpeg/openvr —— 少一个都起不来（实测踩过：弹 4 个缺 DLL 框）。
-  set(WP_OCCT_RUNTIME_DLLS
-      TKDESTEP TKDE TKXSBase TKCAF TKCDF TKLCAF TKVCAF TKXCAF TKService TKV3d TKHLR
-      TKFillet TKBO TKBool TKPrim TKMesh TKShHealing TKTopAlgo TKBRep
-      TKGeomAlgo TKGeomBase TKG3d TKG2d TKMath TKernel)
-  set(WP_OCCT_3RDPARTY "${WP_OCCT_ROOT}/../3rdparty-vc14-64")
-  foreach(_d ${WP_OCCT_RUNTIME_DLLS})
-    add_custom_command(TARGET step_demo POST_BUILD
-      COMMAND ${CMAKE_COMMAND} -E copy_if_different "${WP_OCCT_BIN}/${_d}.dll" "$<TARGET_FILE_DIR:step_demo>")
-  endforeach()
-  foreach(_f
-      "freetype-2.13.3-x64/bin/freetype.dll"
-      "freeimage-3.18.0-x64/bin/FreeImage.dll"
-      "ffmpeg-3.3.4-64/bin/avcodec-57.dll"
-      "ffmpeg-3.3.4-64/bin/avformat-57.dll"
-      "ffmpeg-3.3.4-64/bin/avutil-55.dll"
-      "ffmpeg-3.3.4-64/bin/swscale-4.dll"
-      "openvr-1.14.15-64/bin/win64/openvr_api.dll"
-      "jemalloc-vc14-64/bin/jemalloc.dll"
-      "tbb-2021.13.0-x64/bin/tbb12.dll")
-    add_custom_command(TARGET step_demo POST_BUILD
-      COMMAND ${CMAKE_COMMAND} -E copy_if_different "${WP_OCCT_3RDPARTY}/${_f}" "$<TARGET_FILE_DIR:step_demo>")
-  endforeach()
-
-  # 命令行自测（不走 UI）：生成胶凳 STEP → 读回 → 打印统计
-  # （与 step_demo 同一个输出目录，运行时 DLL 已就位，无需再拷）
-  add_executable(step_selftest apps/step-selftest/main.cpp)
-  target_link_libraries(step_selftest PRIVATE wplite_opencv)
-endif()
