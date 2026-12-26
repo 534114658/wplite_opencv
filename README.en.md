@@ -9,8 +9,8 @@
 
 **Image / vision extension for WpfLite**: built on top of the [wplite](https://github.com/534114658/wplite) core UI
 framework, it provides a `cv::Mat` ↔ BGRA bridge, Unicode-path-safe image IO, basic operators
-(grayscale / Canny / timing), industrial vision measurement algorithms
-(caliper edge / circle / vertex finding), and point cloud file readers (PLY / PCD → `PointCloudView`).
+(grayscale / Canny / timing), and industrial vision measurement algorithms
+(caliper edge / circle / vertex finding).
 
 > ⚠️ **AI-generated notice**: the code in this repository is AI-generated and has not been reviewed
 > line by line by humans. It is provided "AS IS" under the MIT License, without warranty of any kind,
@@ -22,8 +22,6 @@ framework, it provides a `cv::Mat` ↔ BGRA bridge, Unicode-path-safe image IO, 
 ![vision_demo](docs/screenshots/vision-demo.png)
 
 ![image_demo](docs/screenshots/image-demo.png)
-
-![pointcloud_demo](docs/screenshots/pointcloud-demo.png)
 
 ---
 
@@ -77,17 +75,18 @@ $env:PATH = "C:\path\to\opencv\build\x64\vc16\bin;$env:PATH"
 | `image_io.*` | Unicode-path-safe image read/write (UTF-8 → UTF-16 → `_wfopen` + `imdecode`) |
 | `basic_ops.*` | Grayscale / Canny / baseline copy with timing (`TimedMat`) |
 | `vision_measure.*` | Caliper edge / vertex / circle finding (sub-pixel edges, RANSAC robust fitting) |
-| `pointcloud_io.*` | Point cloud files: PLY (ascii / binary_little_endian; x y z + optional red/green/blue); PCD (ascii / binary; x y z + optional rgb); `binary_compressed` reports a clear error |
 
-### `apps/` (3 demos)
+> Point cloud file readers (PLY/PCD) moved to `wplite_3d` (`src/pointcloud/pointcloud_io.*`;
+> the copy in this repo was removed on 2026-12-27).
+
+### `apps/` (2 demos)
 
 | Program | What it shows |
 |---|---|
 | `image_demo.exe` | Image display: BGRA upload, wheel zoom, drag pan; optional image path on the command line |
 | `vision_demo.exe` | Six algorithm pages + 8 ROI tools + context menu + status bar; `--selftest` runs synthetic-image self tests |
-| `pointcloud_demo.exe` | Point cloud reading (PLY / PCD) → `PointCloudView` display (per-point colors / orbit rotate & zoom); optional file path on the command line |
 
-All three demos accept `--layout=<path>` (hot reload) and `--theme=<name>`.
+Both demos accept `--layout=<path>` (hot reload) and `--theme=<name>`.
 
 ---
 

@@ -21,8 +21,6 @@
 
 ![image_demo](docs/screenshots/image-demo.png)
 
-![pointcloud_demo](docs/screenshots/pointcloud-demo.png)
-
 ---
 
 ## 依赖
@@ -74,17 +72,17 @@ $env:PATH = "C:\path\to\opencv\build\x64\vc16\bin;$env:PATH"
 | `image_io.*` | Unicode 路径安全的图片读写（UTF-8 → UTF-16 → `_wfopen` + `imdecode`） |
 | `basic_ops.*` | 灰度化 / Canny / 基准拷贝，带耗时测量（`TimedMat`） |
 | `vision_measure.*` | 卡尺抓边 / 抓顶点 / 抓圆（亚像素边缘、RANSAC 稳健拟合） |
-| `pointcloud_io.*` | 点云文件读取：PLY（ascii / binary_little_endian；x y z + 可选 red/green/blue）；PCD（ascii / binary；x y z + 可选 rgb）；`binary_compressed` 明确报错 |
 
-### `apps/`（3 个示例程序）
+> 点云文件读取（PLY/PCD）已迁至 `wplite_3d`（`src/pointcloud/pointcloud_io.*`，2026-12-27 删除本仓副本）。
+
+### `apps/`（2 个示例程序）
 
 | 程序 | 演示内容 |
 |---|---|
 | `image_demo.exe` | 图像显示：BGRA 上屏、滚轮缩放、拖拽平移；命令行可传图片路径 |
 | `vision_demo.exe` | 六页视觉算法 + 8 种 ROI 工具 + 右键菜单 + 状态条；`--selftest` 跑合成图算法自测 |
-| `pointcloud_demo.exe` | 点云读取（PLY / PCD）→ `PointCloudView` 显示（逐点颜色 / 轨道旋转缩放）；命令行可传点云文件路径 |
 
-三个 demo 均支持 `--layout=<路径>`（热重载）与 `--theme=<名字>`。
+两个 demo 均支持 `--layout=<路径>`（热重载）与 `--theme=<名字>`。
 
 ---
 

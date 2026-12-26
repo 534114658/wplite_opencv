@@ -53,7 +53,6 @@ add_library(wplite_opencv STATIC
   src/opencv/image_io.cpp
   src/opencv/basic_ops.cpp
   src/opencv/vision_measure.cpp
-  src/opencv/pointcloud_io.cpp
 )
 target_include_directories(wplite_opencv PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src          # "opencv/xxx.h"
@@ -78,15 +77,7 @@ target_link_libraries(vision_demo PRIVATE wplite_opencv)
 wp_embed_layout(vision_demo visiondemo kLayoutXml
   ${CMAKE_CURRENT_SOURCE_DIR}/apps/vision-demo/layout.xml)
 
-# ============================================================
-# 示例 3：点云读取（PLY / PCD → PointCloudView）
-# ============================================================
-add_executable(pointcloud_demo WIN32 apps/pointcloud-demo/main.cpp)
-target_link_libraries(pointcloud_demo PRIVATE wplite_opencv)
-wp_embed_layout(pointcloud_demo pointclouddemo kLayoutXml
-  ${CMAKE_CURRENT_SOURCE_DIR}/apps/pointcloud-demo/layout.xml)
-
-# 三个 demo 共用 apps/common 下的 app_args.h（--layout= / --theme= 解析）
-foreach (demo_target image_demo vision_demo pointcloud_demo)
+# 两个 demo 共用 apps/common 下的 app_args.h（--layout= / --theme= 解析）
+foreach (demo_target image_demo vision_demo)
   target_include_directories(${demo_target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/apps)
 endforeach()

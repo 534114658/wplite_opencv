@@ -1018,7 +1018,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
 
         // 右键菜单：图片恢复 / 清除 ROI
         static wp::ContextMenu menu;
-        menu.items = { "图片恢复", "清除 ROI" };
+        menu.items = { { "图片恢复" }, { "清除 ROI" } }; // Item 是 aggregate：每项要嵌套大括号
         menu.onSelect = [appPtr](wp::i32 index) {
             App& s = *appPtr;
             if (index == 0) {
