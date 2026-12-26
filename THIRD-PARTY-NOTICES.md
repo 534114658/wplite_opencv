@@ -8,9 +8,11 @@
 | 组件 | 许可 | 用途 |
 |---|---|---|
 | **OpenCV 5.x** | Apache License 2.0 | 图像容器 `cv::Mat`、图像编解码（imgcodecs）、图像处理（imgproc） |
+| **OpenCASCADE (OCCT) 8.0.2** | LGPL-2.1（带例外条款） | STEP 读写（TKDESTEP/XSBase）、B-Rep 建模（box/cylinder/fillet/fuse/cut）、三角化（BRepMesh）——`src/step/`，`-DWP_WITH_STEP=OFF` 可整体关闭 |
 
-> OpenCV 许可全文：https://github.com/opencv/opencv/blob/4.x/LICENSE
-> OpenCV 通过 `find_package(OpenCV)` 引入；本仓库不打包、不重新分发 OpenCV 二进制。
+> OCCT 许可全文：https://github.com/Open-Cascade-SAS/OCCT/blob/master/LICENSE.LGPL_21.txt
+> OCCT 通过 `-DWP_OCCT_ROOT=<预编译根目录>` 引入（LGPL 动态链接合规：运行期以 DLL 形式使用，本仓库不静态链 OCCT、不重新分发其源码）。
+> OpenCV 通过 `find_package(OpenCV)` 引入；本仓库不打包、不重新分发第三方二进制。
 
 ## ② 关联项目
 

@@ -1,0 +1,13 @@
+﻿<Window title="STEP 显示 · WpfLite" width="1120" height="800">
+  <VStack padding="16" spacing="10">
+    <TextBlock text="STEP 图纸显示（OCCT 读入 → MeshView 面着色渲染）" fontSize="20" bold="true"/>
+    <TextBlock text="左键拖拽旋转 · 右键拖拽平移 · 滚轮缩放 · 深色线 = B-Rep 棱线 · 地面网格 = z=0 平面" fontSize="12"/>
+    <MeshView id="view" height="600"/>
+    <HStack spacing="10">
+      <Button id="btnGen" text="生成胶凳 STEP 并加载"/>
+      <Button id="btnOpen" text="打开 STEP…" ghost="true"/>
+      <Button id="btnReset" text="重置视角" ghost="true"/>
+    </HStack>
+    <TextBlock id="status" text="先点「生成胶凳 STEP」——没有 CAD 图纸也能走通整条链路" fontSize="12"/>
+  </VStack>
+</Window>
